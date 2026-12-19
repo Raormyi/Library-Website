@@ -1,0 +1,12 @@
+# Private settings
+config.php
+private/
+
+# System and editor files
+.DS_Store
+.idea/
+
+# Python
+__pycache__/
+venv/
+.venv/
