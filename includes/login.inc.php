@@ -1,4 +1,7 @@
 <?php
+require_once 'message.inc.php';
+showMessageOn('login.php');
+
 if(isset($_POST['submit'])){
 
     $email = $_POST['email'];

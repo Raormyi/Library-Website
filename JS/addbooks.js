@@ -34,6 +34,7 @@ async function fetchBookData() {
             const publishedYear = book.publishedDate ? book.publishedDate.slice(0, 4) : '';
             document.getElementById("year").value = publishedYear;
             document.getElementById("summary").value = book.description || '';
+            autoResizeTextarea(document.getElementById("summary"));
         } else {
             alert("Unexpected API response format.");
         }

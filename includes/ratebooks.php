@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once 'message.inc.php';
+showMessageOn(cataloguePage());
 
 // Only logged-in users can rate books
 if (!isset($_SESSION['userID'])) {

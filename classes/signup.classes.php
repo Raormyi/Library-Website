@@ -29,9 +29,7 @@ class Signup extends Dbh {
         // Hash the password before updating (Recommended for security)
         $hashedPwd = password_hash($password, PASSWORD_DEFAULT);
 
-        if ($stmt->execute([$name, $hashedPwd, 1, $email])) {
-            echo "<p class='success'>User added successfully!</p>";
-        } else {
+        if (!$stmt->execute([$name, $hashedPwd, 1, $email])) {
             echo "<p class='error'>Error updating user.</p>";
         }
     }

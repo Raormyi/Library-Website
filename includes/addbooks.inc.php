@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once 'message.inc.php';
+showMessageOn('addbooks.php');
 
 // Ensure only admins can access this functionality
 if (!isset($_SESSION['isAdmin']) || !$_SESSION['isAdmin']) {

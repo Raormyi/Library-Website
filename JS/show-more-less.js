@@ -9,7 +9,9 @@ function showLess(index) {
 }
 
 function showEditForm(index) {
-    document.getElementById('edit-form-' + index).style.display = 'block';
+    const form = document.getElementById('edit-form-' + index);
+    form.style.display = 'block';
+    form.scrollIntoView({block: 'nearest'});
 }
 
 

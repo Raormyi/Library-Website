@@ -57,7 +57,6 @@ class ReturnBooks extends Dbh {
         $updateBookStmt->execute([$isbn]);
 
         echo "Book returned successfully.";
-        exit();
     }
 
 

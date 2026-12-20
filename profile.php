@@ -26,26 +26,27 @@ $profile = new BorrowingHistory();
 $history = $profile->getUserBorrowHistory($user_email);
 ?>
 
-<div class="container">
-    <h1>User Profile</h1>
+<div class="profile-page">
+    <h1>Your profile</h1>
 
-    <div class="profile-info">
+    <div class="panel wide profile-info">
         <!-- Display user details: Name and Email -->
         <p><strong>Name:</strong> <?php echo htmlspecialchars($username); ?></p> <!-- Display the username -->
         <p><strong>Email:</strong> <?php echo htmlspecialchars($_SESSION['userEmail']); ?></p> <!-- Display the user's email -->
     </div>
 
     <div class="borrow-history">
-        <h2>Your Borrowing History</h2>
+        <h2>Your borrowing history</h2>
 
         <?php if (count($history) > 0) { ?> <!-- Check if the user has borrowing history -->
+            <div class="table-wrapper">
             <table>
                 <thead>
                 <tr>
                     <th>Title</th>
                     <th>Author</th>
-                    <th>Borrow Date</th>
-                    <th>Return Date</th>
+                    <th>Borrowed</th>
+                    <th>Returned</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -53,18 +54,20 @@ $history = $profile->getUserBorrowHistory($user_email);
                     <tr>
                         <td><?php echo htmlspecialchars($record['title']); ?></td>
                         <td><?php echo htmlspecialchars($record['author']); ?></td>
-                        <td><?php echo date('Y-m-d', strtotime($record['borrow_date'])); ?></td>
-                        <td><?php echo $record['return_date'] ? date('Y-m-d', strtotime($record['return_date'])) : 'Not Returned'; ?></td>
+                        <td class="date"><?php echo date('j M Y', strtotime($record['borrow_date'])); ?></td>
+                        <td class="date"><?php echo $record['return_date'] ? date('j M Y', strtotime($record['return_date'])) : 'Not returned'; ?></td>
                     </tr>
                 <?php } ?>
                 </tbody>
             </table>
+            </div>
         <?php } else { ?>
             <p>You haven't borrowed any books yet.</p> <!-- Display message if no borrow history exists -->
         <?php } ?>
     </div>
 
     <div class="recommendations">
+        <h2>Recommended for you</h2>
         <?php
         try {
             // Get the logged-in user's ID from the session
@@ -77,7 +80,7 @@ $history = $profile->getUserBorrowHistory($user_email);
             $response = @file_get_contents($api_url);
 
             if ($response === false) {
-                throw new Exception("The recommendation service is not available right now.");
+                throw new Exception("Recommendations are not available, because the recommendation service is not running.");
             }
 
             // Decode the JSON response from the API
@@ -86,24 +89,21 @@ $history = $profile->getUserBorrowHistory($user_email);
             // Check if the API response contains recommendations
             if ($recommendations) {
                 // Display the recommended books
-                echo "<h3>Recommended Books:</h3><ul>";
+                echo "<ol>";
                 foreach ($recommendations as $book) {
-                    echo "<li>Title: " . htmlspecialchars($book[0]) . " | Predicted Rating: " . htmlspecialchars($book[1]) . "</li>";
+                    echo "<li>" . htmlspecialchars($book[0]) . " <span>Predicted rating " . htmlspecialchars($book[1]) . " / 10</span></li>";
                 }
-                echo "</ul>";
+                echo "</ol>";
             } else {
                 // Display message if no recommendations are found
-                echo "No recommendations found.";
+                echo "<p>No recommendations found.</p>";
             }
         } catch (Exception $e) {
             // Handle any errors that occur during the API request
-            echo "<p style='color: red;'>" . $e->getMessage() . "</p>";
+            echo "<p>" . $e->getMessage() . "</p>";
         }
         ?>
     </div>
 </div>
 
 <?php } include_once 'footer.php'?> <!-- Include the footer file to complete the page layout -->
-
-
-

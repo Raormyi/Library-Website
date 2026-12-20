@@ -1,4 +1,7 @@
 <?php
+require_once 'message.inc.php';
+showMessageOn('signup.php', 'login.php');
+
 if(isset($_POST['submit'])){
 
     $name = $_POST['name'];

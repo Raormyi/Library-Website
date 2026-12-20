@@ -53,7 +53,7 @@ class SignupContr extends Signup {
             return;
         }
 
-        echo "<p class='success'>Signup successful!</p>";
+        echo "<p class='success'>Signup successful! You can now log in.</p>";
     }
 
     //Error checking methods

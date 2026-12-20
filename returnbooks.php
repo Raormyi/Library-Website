@@ -3,6 +3,9 @@ session_start(); // Start the session to manage user login status
 
 //includes
 require_once 'classes/returnbooks.classes.php'; // Include the ReturnBooks class
+require_once 'includes/message.inc.php';
+
+ob_start(); // Collect the messages, so that header.php can show them
 
 $return = new ReturnBooks(); // Create an instance of ReturnBooks
 $isAdmin = isset($_SESSION['isAdmin']) && $_SESSION['isAdmin']; // Only admins can return books
@@ -26,8 +29,9 @@ if ($isAdmin && isset($_POST['barcode'])) {
     $return->returnBookByBarcode($barcode);
 }
 
-//includes end
+saveMessage(ob_get_clean());
 
+//includes end
 
 include_once 'header.php'; // Include the header for navigation
 require_once 'classes/borrowinghistory.classes.php';
@@ -36,89 +40,106 @@ $object = new BorrowingHistory();
 $history = $object->getBorrowingHistory();
 // Ensure only admin can access this page
 if ($isAdmin) { ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <body>
-<h1>Return a Book</h1>
+    <h1>Return a book</h1>
 
-<!-- Barcode scanner container (hidden by default) -->
-<div id="scanner-container" style="display: none;">
-    <button type="button" id="stop-scanner" style="position: absolute; top: 10px; right: 10px; padding: 5px 10px; cursor: pointer;">&#10006;</button>
-</div>
+    <!-- Barcode scanner container (hidden by default) -->
+    <div id="scanner-container" style="display: none;">
+        <button type="button" id="stop-scanner" aria-label="Close the scanner">&#10006;</button>
+    </div>
 
-<h3>Using ISBN</h3>
-<!-- Form to input ISBN and find borrowers -->
-<form action="" method="post">
-    <label for="input-2">ISBN:</label>
-    <input type="text" id="isbn" name="isbn" placeholder="Scan ISBN" style="width: 100%; padding: 10px; margin-bottom: 20px;">
-    <button type="button" id="scan-isbn" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Scan ISBN</button>
-    <button type="submit">Find Borrowers</button>
-</form>
+    <div class="panels">
+        <section class="panel">
+            <h2>Using the barcode</h2>
+            <!-- Form to input barcode and return book -->
+            <form class="form" action="" method="post">
+                <div>
+                    <label for="barcode">Barcode</label>
+                    <div class="input-row">
+                        <input type="text" id="barcode" name="barcode" placeholder="Scan or type the barcode" required>
+                        <button type="button" id="scan-barcode" class="secondary">Scan</button>
+                    </div>
+                </div>
+                <button type="submit">Return book</button>
+            </form>
+        </section>
 
-<?php if (isset($borrowers)) { ?>
-    <!-- If borrowers are found, allow admin to select one and return the book -->
-    <form action="" method="post">
-        <input type="hidden" name="isbn" value="<?php echo htmlspecialchars($isbn); ?>">
-        <label for="borrower_email">Select Borrower:</label>
-        <select name="borrower_email" id="borrower_email" required>
-            <?php foreach ($borrowers as $borrower) { ?>
-                <option value="<?php echo htmlspecialchars($borrower['borrower_email']); ?>"><?php echo htmlspecialchars($borrower['borrower_email']); ?></option>
+        <section class="panel">
+            <h2>Using the ISBN</h2>
+            <p class="hint">Use this if the barcode sticker is missing.</p>
+            <!-- Form to input ISBN and find borrowers -->
+            <form class="form" action="" method="post">
+                <div>
+                    <label for="isbn">ISBN</label>
+                    <div class="input-row">
+                        <input type="text" id="isbn" name="isbn" placeholder="Scan or type the ISBN" value="<?php echo htmlspecialchars($isbn ?? ''); ?>" required>
+                        <button type="button" id="scan-isbn" class="secondary">Scan</button>
+                    </div>
+                </div>
+                <button type="submit"<?php if (!empty($borrowers)) echo ' class="secondary"'; ?>>Find borrowers</button>
+            </form>
+
+            <?php if (!empty($borrowers)) { ?>
+                <!-- If borrowers are found, allow admin to select one and return the book -->
+                <form class="form next-step" action="" method="post">
+                    <input type="hidden" name="isbn" value="<?php echo htmlspecialchars($isbn); ?>">
+                    <label>Who is returning it?
+                        <select name="borrower_email" required>
+                            <?php foreach ($borrowers as $borrower) { ?>
+                                <option value="<?php echo htmlspecialchars($borrower['borrower_email']); ?>"><?php echo htmlspecialchars($borrower['borrower_email']); ?></option>
+                            <?php } ?>
+                        </select>
+                    </label>
+                    <button type="submit" name="submit">Return book</button>
+                </form>
+            <?php } elseif (isset($borrowers)) { ?>
+                <p class="next-step">Nobody has a book with this ISBN on loan.</p>
             <?php } ?>
-        </select>
-        <button type="submit" name="submit">Return by name and ISBN</button>
-    </form>
-<?php } ?>
+        </section>
+    </div>
 
-<h3>Using Barcode</h3>
-<!-- Form to input barcode and return book -->
-<form action="" method="post">
-    <label for="input-2">Barcode:</label>
-    <input type="text" id="barcode" name="barcode" placeholder="Scan the barcode" style="width: 100%; padding: 10px; margin-bottom: 20px;">
-    <button type="button" id="scan-barcode" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Scan the barcode</button>
-    <button type="submit">Return by barcode</button>
-</form>
+    <!-- Include the JavaScript for scanner functionality -->
+    <script src="JS/scanner.js"></script>
 
-<!-- Include the JavaScript for scanner functionality -->
-<script src="JS/scanner.js"></script>
+    <section class="borrow-history">
+        <h2>School's borrowing history</h2>
 
-
-
-
-<div class="borrow-history">
-    <h2>School's Borrowing History</h2>
-
-    <?php if (count($history) > 0) { ?> <!-- Check if the user has borrowing history -->
-        <table>
-            <thead>
-            <tr>
-                <th>Title</th>
-                <th>Borrower</th>
-                <th>Borrower's email</th>
-                <th>Borrow Date</th>
-                <th>Return Date</th>
-                <th>Return the book</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($history as $record) { // Loop through the borrow history records ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($record['title']); ?></td>
-                    <td><?php echo htmlspecialchars($record['user_name'] ?? 'User not registered')?></td>
-                    <td><?php echo htmlspecialchars($record['borrower_email']); ?></td>
-                    <td><?php echo date('Y-m-d', strtotime($record['borrow_date'])); ?></td>
-                    <td><?php echo $record['return_date'] ? date('Y-m-d', strtotime($record['return_date'])) : 'Not Returned'; ?></td>
-                    <?php if (!$record['return_date']){ ?>
-                        <td><button onclick="returnBook('<?= htmlspecialchars($record['barcode']); ?>')">Return the book</button></td>
+        <?php if (count($history) > 0) { ?> <!-- Check if there is any borrowing history -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Borrower</th>
+                        <th>Borrower's email</th>
+                        <th>Borrowed</th>
+                        <th>Returned</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($history as $record) { // Loop through the borrow history records ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($record['title']); ?></td>
+                            <td><?php echo htmlspecialchars($record['user_name'] ?? 'User not registered')?></td>
+                            <td><?php echo htmlspecialchars($record['borrower_email']); ?></td>
+                            <td class="date"><?php echo date('j M Y', strtotime($record['borrow_date'])); ?></td>
+                            <td class="date">
+                                <?php if ($record['return_date']) {
+                                    echo date('j M Y', strtotime($record['return_date']));
+                                } else { ?>
+                                    <button type="button" class="small" onclick="returnBook('<?= htmlspecialchars($record['barcode']); ?>')">Return book</button>
+                                <?php } ?>
+                            </td>
+                        </tr>
                     <?php } ?>
-                </tr>
-            <?php } ?>
-            </tbody>
-        </table>
-    <?php } else { ?>
-        <p>No books have been borrowed yet.</p> <!-- Display message if no borrow history exists -->
-    <?php } ?>
-</div>
+                    </tbody>
+                </table>
+            </div>
+        <?php } else { ?>
+            <p>No books have been borrowed yet.</p> <!-- Display message if no borrow history exists -->
+        <?php } ?>
+    </section>
 
-<script src="JS/returnbooks.js"></script>
+    <script src="JS/returnbooks.js"></script>
 
 <?php } else { ?>
     <p>You do not have rights to access this page</p> <!-- Restrict access for non-admin users -->

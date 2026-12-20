@@ -15,7 +15,8 @@ class Catalogue extends Dbh
 
         // Sorting books
         if ($sort == 'title') {
-            $sql .= " ORDER BY b.title";
+            // Titles starting with a letter come first, the ones starting with a symbol or number last
+            $sql .= " ORDER BY b.title REGEXP '^[A-Za-z]' DESC, b.title";
         } elseif ($sort == 'author') {
             $sql .= " ORDER BY b.author";
         } elseif ($sort == 'year') {

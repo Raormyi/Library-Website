@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once 'message.inc.php';
+showMessageOn(cataloguePage());
 require_once '../classes/catalogue.classes.php';
 
 // Ensure only admins can access this functionality
@@ -25,6 +27,4 @@ $available_copies = (int)$_POST['available_copies'];
 $catalogue = new Catalogue();
 $catalogue->updateBook($isbn, $title, $author, $genre, $year, $summary, $classmark, $available_copies);
 
-// Redirect back to the catalogue
-header("Location: ../catalogue.php");
-exit();
+echo "Changes saved successfully.";
