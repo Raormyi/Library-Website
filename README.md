@@ -1,6 +1,10 @@
 # School Library Website
 
-A library management system I built for my school library as my Computer Science A-level coursework. Students can search the catalogue, rate books and get personal recommendations. Librarians can add, lend and return books by scanning barcodes with a camera.
+A library management system I built for my school library as my Computer Science A-level coursework. Students can search the catalogue, rate books and get personal recommendations. Librarians (aka admins) can add, lend and return books by scanning barcodes with a camera.
+You can see more information on how it was built in "Computer Science Coursework report.docx" where I meticulously describe every line of my code, and quickly cover the theoretical basis behind the SVD matrix factorisation which I used for my recommender system. 
+
+A couple of words from the author. When I was first writing this coursework in 2024 I barely used any AI, and now when I opened my website I wanted to cut my eyes out. So, I used AI so make it look slightly better (it still looks bad). Also, I generated the following description of the structure of the project so that you do not need to go through all the project files (there are A LOT of them), and an instruction on how to run it. Thanks for reading this, please enjoy.
+
 
 ## Features
 
